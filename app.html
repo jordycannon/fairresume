@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FairResume · Build your resume</title>
+<meta name="description" content="Build a clean resume that job-site scanners can read. Bullet coach, job match score and PDF download.">
+<link rel="canonical" href="https://jordycannon.github.io/fairresume/app.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0f3d2e;--deep2:#15523d;--mint:#e9fbf1;--mint2:#c9f2dc;--ink:#14231d;--muted:#4b6158;--red:#e5383b;--yellow:#ffe66b;--line:#cfe9da;--good:#1f8a57}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--mint);line-height:1.5}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-.01em;color:var(--deep)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque";font-weight:800;font-size:20px;color:var(--deep);text-decoration:none}
+.logo img{width:28px;height:28px}
+.saved{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;padding:12px 18px 0;max-width:900px;margin:0 auto}
+.tab{flex:1;border:2px solid var(--deep);background:#fff;color:var(--deep);font-weight:700;font-size:15px;padding:10px 8px;border-radius:12px;cursor:pointer}
+.tab.on{background:var(--deep);color:#fff}
+main{max-width:900px;margin:0 auto;padding:16px 18px 80px}
+.panel{display:none}.panel.on{display:block}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{font-size:21px;margin-bottom:4px}
+.hint{font-size:14px;color:var(--muted);margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fbfffd;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--deep2)}
+textarea{min-height:90px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.btn{display:inline-block;background:var(--deep);color:#fff;border:2px solid var(--deep);font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:11px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--deep)}
+.btn.small{padding:7px 12px;font-size:14px}
+.btn.danger{background:#fff;color:var(--red);border-color:#f3c3c4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.item{border:2px dashed var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item-head b{font-family:"Bricolage Grotesque";color:var(--deep)}
+.coach{margin-top:10px;background:var(--mint);border-radius:12px;padding:10px 12px;font-size:14px}
+.coach li{list-style:none;margin:6px 0;display:flex;gap:8px;align-items:flex-start}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+.ok{background:var(--good)}.warn{background:#f0a500}
+.fix{margin-left:auto;flex:none}
+.score-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.score{width:120px;height:120px;border-radius:50%;border:6px solid var(--red);display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:"Bricolage Grotesque";font-weight:800;font-size:34px;color:var(--red);transform:rotate(-4deg)}
+.score small{font-size:13px;font-family:Inter;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.chip.have{background:var(--mint2);border-color:var(--mint2);color:var(--deep);cursor:default}
+.chip.miss{border-color:#f3c3c4;color:#b3262a}
+.chip.miss:hover{background:#fff2f2}
+/* resume sheet */
+.sheet{background:#fff;max-width:760px;margin:0 auto;padding:44px 48px;box-shadow:0 20px 50px -25px rgba(15,61,46,.4);border-radius:6px;font-family:Arial,Helvetica,sans-serif;color:#111;font-size:13.5px;line-height:1.45}
+.sheet h1{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:26px;letter-spacing:0}
+.sheet .sub{color:#444;margin:2px 0 6px}
+.sheet .contact{color:#444;font-size:12.5px}
+.sheet h3{font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:0;color:#111;border-bottom:1.5px solid #111;padding-bottom:3px;margin:18px 0 8px;text-transform:uppercase}
+.sheet .job{margin-bottom:10px}
+.sheet .jh{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.sheet .jsub{color:#444;font-style:italic}
+.sheet ul{margin:4px 0 0 18px}
+.sheet li{margin:2px 0}
+.empty{color:#999;font-style:italic}
+.paybar{max-width:760px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted)}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.sheet{padding:26px 20px}.tab{font-size:14px;padding:9px 4px}}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff}
+  .top,.tabs,.paybar,.panel:not(#p-preview),.noprint{display:none!important}
+  main{padding:0;max-width:none}
+  #p-preview{display:block!important}
+  .sheet{box-shadow:none;padding:0;max-width:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="logo" href="./"><img src="favicon.svg" alt="">FairResume</a>
+  <span class="saved" id="saved">Saved on this device</span>
+</div>
+<div class="tabs">
+  <button class="tab on" data-p="build">1. Build</button>
+  <button class="tab" data-p="match">2. Job match</button>
+  <button class="tab" data-p="preview">3. Preview &amp; PDF</button>
+</div>
+
+<main>
+<!-- BUILD -->
+<section class="panel on" id="p-build">
+  <div class="card">
+    <h2>About you</h2>
+    <p class="hint">Your resume saves on this device as you type. Nothing is sent anywhere.</p>
+    <div class="grid2">
+      <div><label>Full name</label><input data-f="name" placeholder="Jamie Rivera"></div>
+      <div><label>Job title you want</label><input data-f="title" placeholder="Customer Support Specialist"></div>
+      <div><label>Email</label><input data-f="email" placeholder="jamie@email.com"></div>
+      <div><label>Phone</label><input data-f="phone" placeholder="(555) 123-4567"></div>
+      <div><label>City, State</label><input data-f="location" placeholder="San Diego, CA"></div>
+      <div><label>Link (LinkedIn or website)</label><input data-f="link" placeholder="linkedin.com/in/jamie"></div>
+    </div>
+    <label>Short summary (2–3 sentences)</label>
+    <textarea data-f="summary" placeholder="Friendly support specialist with 3 years helping customers fix problems fast..."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>Experience</h2>
+    <p class="hint">Put each bullet point on its own line. The bullet coach checks every line.</p>
+    <div id="jobs"></div>
+    <div class="row"><button class="btn ghost" id="addJob">+ Add a job</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Education</h2>
+    <div id="edus"></div>
+    <div class="row"><button class="btn ghost" id="addEdu">+ Add education</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Skills</h2>
+    <p class="hint">Separate with commas. Job match adds missing keywords here for you.</p>
+    <textarea data-f="skills" placeholder="Zendesk, live chat, refunds, Excel, Spanish"></textarea>
+  </div>
+  <div class="row noprint"><button class="btn" data-go="match">Next: match a job →</button><button class="btn danger small" id="reset">Start over</button></div>
+</section>
+
+<!-- MATCH -->
+<section class="panel" id="p-match">
+  <div class="card">
+    <h2>Match your resume to a job</h2>
+    <p class="hint">Paste the job post. We'll show your match score and the keywords you're missing. Tap a missing keyword to add it to your skills.</p>
+    <textarea id="jobpost" style="min-height:160px" placeholder="Paste the full job post here..."></textarea>
+    <div class="row"><button class="btn" id="runMatch">Check my match</button></div>
+  </div>
+  <div class="card" id="matchOut" style="display:none">
+    <div class="score-wrap">
+      <div class="score" id="score">0%<small>job match</small></div>
+      <div style="flex:1;min-width:220px">
+        <h2 id="scoreMsg">Let's see</h2>
+        <p class="hint" id="scoreHint"></p>
+      </div>
+    </div>
+    <label>Missing keywords (tap to add to your skills)</label>
+    <div class="chips" id="missing"></div>
+    <label>Already on your resume</label>
+    <div class="chips" id="have"></div>
+    <p class="note" style="margin-top:12px">Only add skills you really have. Then work the words into your bullet points too.</p>
+  </div>
+  <div class="row"><button class="btn" data-go="preview">Next: preview →</button></div>
+</section>
+
+<!-- PREVIEW -->
+<section class="panel" id="p-preview">
+  <div class="paybar noprint">
+    <span class="note" id="pdfNote">Tip: in the print window, choose "Save as PDF".</span>
+    <button class="btn" id="pdfBtn">Download PDF</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</section>
+</main>
+
+<script>
+const KEY='fairresume_v1';
+const PAYWALL_LIVE=false; // turns on at launch (Jan 1, 2027)
+let paid=false;
+try{ if(new URLSearchParams(location.search).get('paid')==='1'){localStorage.setItem('fairresume_paid','1')} paid=localStorage.getItem('fairresume_paid')==='1'; }catch(e){}
+
+const blank=()=>({name:'',title:'',email:'',phone:'',location:'',link:'',summary:'',skills:'',jobs:[{role:'',company:'',dates:'',bullets:''}],edus:[{school:'',degree:'',dates:''}]});
+let R=blank();
+try{const s=localStorage.getItem(KEY); if(s) R=Object.assign(blank(),JSON.parse(s));}catch(e){}
+let t; function save(){clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(R));document.getElementById('saved').textContent='Saved ✓'}catch(e){document.getElementById('saved').textContent='Not saved (private mode?)'}},300)}
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// simple fields
+document.querySelectorAll('[data-f]').forEach(el=>{el.value=R[el.dataset.f]||'';el.addEventListener('input',()=>{R[el.dataset.f]=el.value;save()})});
+
+// ---------- bullet coach ----------
+const WEAK={'responsible for':'Managed','in charge of':'Led','helped with':'Supported','helped':'Supported','worked on':'Built','worked with':'Partnered with','did':'Completed','was part of':'Contributed to','tasked with':'Delivered','assisted with':'Supported','assisted':'Supported','handled':'Managed','made':'Created','got':'Earned'};
+const STRONG=['achieved','built','created','cut','delivered','designed','drove','earned','grew','improved','increased','launched','led','managed','organized','reduced','resolved','saved','solved','streamlined','trained','won','analyzed','coordinated','developed','handled','implemented','planned','processed','served','supported','taught','wrote','answered','completed','contributed','partnered','prepared','scheduled','sold','tracked','updated','maintained','mentored','negotiated','owned','produced','raised','repaired','shipped','closed','cleaned','cooked','greeted','operated','assembled','delivered','restocked','tutored','volunteered','boosted','doubled','expanded'];
+function coachLine(line){
+  const l=line.trim(); if(!l) return null;
+  const low=l.toLowerCase().replace(/^[-•*]\s*/,'');
+  const tips=[]; let fix=null;
+  for(const w in WEAK){ if(low.startsWith(w+' ')){ fix=WEAK[w]+' '+l.replace(/^[-•*]\s*/,'').slice(w.length+1); tips.push(`Starts weak ("${w}"). Try: <b>${esc(fix)}</b>`); break; } }
+  if(!fix){ const first=low.split(/\s+/)[0]; if(!STRONG.includes(first) && !/ed$/.test(first)) tips.push('Start with an action word (Led, Built, Cut, Grew, Trained...).'); }
+  if(!/\d/.test(l)) tips.push('Add a number if you can (how many, how much, how fast, %).');
+  if(l.split(/\s+/).length<6) tips.push('A bit short. Say what you did and the result.');
+  if(l.split(/\s+/).length>32) tips.push('Long. Try to keep it to one line or two.');
+  if(/\b(i|my|me)\b/i.test(l)) tips.push('Leave out "I", "my" and "me".');
+  return {line:l,tips,fix};
+}
+function coachHTML(i){
+  const lines=(R.jobs[i].bullets||'').split('\n').map(coachLine).filter(Boolean);
+  if(!lines.length) return '<div class="coach">Bullet coach: type your bullet points above, one per line.</div>';
+  return '<div class="coach"><b>Bullet coach</b><ul>'+lines.map((c,k)=> c.tips.length
+    ? `<li><span class="dot warn"></span><span>"${esc(c.line)}"<br>${c.tips.join('<br>')}</span>${c.fix?`<button class="btn small ghost fix" data-fix="${i}|${k}">Use this</button>`:''}</li>`
+    : `<li><span class="dot ok"></span><span>"${esc(c.line)}" looks strong.</span></li>`).join('')+'</ul></div>';
+}
+function renderJobs(){
+  const box=document.getElementById('jobs');
+  box.innerHTML=R.jobs.map((j,i)=>`<div class="item"><div class="item-head"><b>Job ${i+1}</b>${R.jobs.length>1?`<button class="btn small danger" data-deljob="${i}">Remove</button>`:''}</div>
+    <div class="grid2"><div><label>Job title</label><input data-j="${i}|role" value="${esc(j.role)}" placeholder="Support Specialist"></div>
+    <div><label>Company</label><input data-j="${i}|company" value="${esc(j.company)}" placeholder="Acme Co."></div></div>
+    <label>Dates</label><input data-j="${i}|dates" value="${esc(j.dates)}" placeholder="Jan 2023 – Present">
+    <label>Bullet points (one per line)</label><textarea data-j="${i}|bullets" placeholder="Resolved 40+ customer tickets a day&#10;Trained 5 new hires on the help desk software">${esc(j.bullets)}</textarea>
+    <div id="coach${i}">${coachHTML(i)}</div></div>`).join('');
+  box.querySelectorAll('[data-j]').forEach(el=>el.addEventListener('input',()=>{const [i,k]=el.dataset.j.split('|');R.jobs[i][k]=el.value;save();if(k==='bullets')document.getElementById('coach'+i).innerHTML=coachHTML(+i)}));
+}
+document.getElementById('jobs').addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(d.deljob!==undefined){R.jobs.splice(+d.deljob,1);save();renderJobs()}
+  if(d.fix){const [i,k]=d.fix.split('|').map(Number);const lines=R.jobs[i].bullets.split('\n');let n=-1;for(let x=0;x<lines.length;x++){if(lines[x].trim()){n++;if(n===k){const c=coachLine(lines[x]);if(c&&c.fix)lines[x]=c.fix;break}}}R.jobs[i].bullets=lines.join('\n');save();renderJobs()}
+});
+document.getElementById('addJob').onclick=()=>{R.jobs.push({role:'',company:'',dates:'',bullets:''});save();renderJobs()};
+function renderEdus(){
+  const box=document.getElementById('edus');
+  box.innerHTML=R.edus.map((e,i)=>`<div class="item"><div class="item-head"><b>Education ${i+1}</b>${R.edus.length>1?`<button class="btn small danger" data-deledu="${i}">Remove</button>`:''}</div>
+  <div class="grid2"><div><label>School</label><input data-e="${i}|school" value="${esc(e.school)}" placeholder="San Diego State University"></div>
+  <div><label>Degree or program</label><input data-e="${i}|degree" value="${esc(e.degree)}" placeholder="B.A. Communication"></div></div>
+  <label>Dates</label><input data-e="${i}|dates" value="${esc(e.dates)}" placeholder="2019 – 2023"></div>`).join('');
+  box.querySelectorAll('[data-e]').forEach(el=>el.addEventListener('input',()=>{const [i,k]=el.dataset.e.split('|');R.edus[i][k]=el.value;save()}));
+}
+document.getElementById('edus').addEventListener('click',e=>{if(e.target.dataset.deledu!==undefined){R.edus.splice(+e.target.dataset.deledu,1);save();renderEdus()}});
+document.getElementById('addEdu').onclick=()=>{R.edus.push({school:'',degree:'',dates:''});save();renderEdus()};
+document.getElementById('reset').onclick=()=>{if(confirm('Clear your whole resume on this device?')){R=blank();save();location.reload()}};
+
+// ---------- job match ----------
+const STOP=new Set('a an the and or but if of to in on at by for with from as is are was were be been being this that these those it its you your we our us they their them he she his her i me my will would can could should may might must shall do does did have has had not no yes all any each every some such than then there here when where who whom which what why how about above after again against also am among because before below between both during few further into just more most much new nor off once only other out over own same so too under until up very via while within without able across per etc including include includes including role team teams work working job position candidate candidates company looking seeking join ideal successful strong excellent great good well using use used years year experience experienced ability skills skill knowledge understanding required requirements preferred plus bonus responsibilities duties qualifications must-have nice-to-have day days time full part based level related relevant similar other others environment opportunity opportunities benefits salary pay hour hours apply application equal employer within across help helping make ensure provide providing support supporting across while new'.split(/\s+/));
+function terms(text){
+  const words=(text.toLowerCase().match(/[a-z][a-z0-9+#.\-\/]*[a-z0-9+#]|[a-z]/g)||[]).filter(w=>w.length>2&&!STOP.has(w));
+  const counts={};words.forEach(w=>counts[w]=(counts[w]||0)+1);
+  // two-word phrases
+  const toks=text.toLowerCase().match(/[a-z][a-z0-9+#.\-]*/g)||[];
+  for(let i=0;i<toks.length-1;i++){const a=toks[i],b=toks[i+1];if(a.length>2&&b.length>2&&!STOP.has(a)&&!STOP.has(b)){const p=a+' '+b;counts[p]=(counts[p]||0)+1}}
+  return counts;
+}
+function resumeText(){return [R.title,R.summary,R.skills,...R.jobs.map(j=>j.role+' '+j.bullets),...R.edus.map(e=>e.degree)].join(' ').toLowerCase()}
+document.getElementById('runMatch').onclick=()=>{
+  const post=document.getElementById('jobpost').value.trim();
+  if(post.length<40){alert('Paste the full job post first.');return}
+  const c=terms(post);
+  let list=Object.entries(c).filter(([k,v])=> k.includes(' ')? v>=2 : v>=2 || /[+#.]/.test(k)).sort((a,b)=>b[1]-a[1]);
+  // drop single words already covered by a chosen phrase
+  const chosen=[];for(const [k] of list){if(chosen.length>=20)break;if(!k.includes(' ')&&chosen.some(p=>p.includes(' ')&&p.split(' ').includes(k)))continue;chosen.push(k)}
+  if(chosen.length<5){Object.entries(c).sort((a,b)=>b[1]-a[1]).forEach(([k])=>{if(chosen.length<12&&!chosen.includes(k)&&!k.includes(' '))chosen.push(k)})}
+  const rt=resumeText();
+  const have=chosen.filter(k=>rt.includes(k)), miss=chosen.filter(k=>!rt.includes(k));
+  const pct=chosen.length?Math.round(have.length/chosen.length*100):0;
+  document.getElementById('matchOut').style.display='block';
+  document.getElementById('score').innerHTML=pct+'%<small>job match</small>';
+  document.getElementById('scoreMsg').textContent= pct>=75?'Strong match 💪': pct>=50?'Getting close':'Needs work';
+  document.getElementById('scoreHint').textContent= miss.length?`You're missing ${miss.length} keyword${miss.length>1?'s':''} this job keeps mentioning.`:'Your resume covers the main keywords in this job post.';
+  document.getElementById('missing').innerHTML=miss.map(k=>`<button class="chip miss" data-add="${esc(k)}">+ ${esc(k)}</button>`).join('')||'<span class="note">None 🎉</span>';
+  document.getElementById('have').innerHTML=have.map(k=>`<span class="chip have">✓ ${esc(k)}</span>`).join('')||'<span class="note">None yet</span>';
+};
+document.getElementById('missing').addEventListener('click',e=>{
+  const k=e.target.dataset.add; if(!k) return;
+  if(PAYWALL_LIVE&&!paid){location.href='./#pricing';return}
+  R.skills=(R.skills.trim()?R.skills.trim().replace(/,\s*$/,'')+', ':'')+k; save();
+  document.querySelector('[data-f="skills"]').value=R.skills;
+  e.target.outerHTML=`<span class="chip have">✓ ${esc(k)}</span>`;
+});
+
+// ---------- preview ----------
+function renderSheet(){
+  const contact=[R.location,R.email,R.phone,R.link].filter(Boolean).map(esc).join(' · ');
+  const jobs=R.jobs.filter(j=>j.role||j.company||j.bullets.trim());
+  const edus=R.edus.filter(e=>e.school||e.degree);
+  const skills=R.skills.split(',').map(s=>s.trim()).filter(Boolean);
+  document.getElementById('sheet').innerHTML=`
+    <h1>${esc(R.name)||'<span class="empty">Your name</span>'}</h1>
+    ${R.title?`<div class="sub">${esc(R.title)}</div>`:''}
+    ${contact?`<div class="contact">${contact}</div>`:''}
+    ${R.summary.trim()?`<h3>Summary</h3><div>${esc(R.summary)}</div>`:''}
+    ${jobs.length?`<h3>Experience</h3>`+jobs.map(j=>`<div class="job"><div class="jh"><span>${esc(j.role)}</span><span>${esc(j.dates)}</span></div>${j.company?`<div class="jsub">${esc(j.company)}</div>`:''}<ul>${j.bullets.split('\n').map(b=>b.trim().replace(/^[-•*]\s*/,'')).filter(Boolean).map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div>`).join(''):''}
+    ${edus.length?`<h3>Education</h3>`+edus.map(e=>`<div class="job"><div class="jh"><span>${esc(e.degree)}</span><span>${esc(e.dates)}</span></div><div class="jsub">${esc(e.school)}</div></div>`).join(''):''}
+    ${skills.length?`<h3>Skills</h3><div>${skills.map(esc).join(' · ')}</div>`:''}
+    ${(!R.name&&!jobs.length)?'<p class="empty" style="margin-top:20px">Fill in step 1 and your resume shows up here.</p>':''}`;
+}
+document.getElementById('pdfBtn').onclick=()=>{
+  if(PAYWALL_LIVE&&!paid){location.href='./#pricing';return}
+  renderSheet(); window.print();
+};
+if(!PAYWALL_LIVE) document.getElementById('pdfNote').textContent='Free during early access. In the print window, choose "Save as PDF".';
+
+// tabs
+function show(p){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));document.querySelectorAll('.panel').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));if(p==='preview')renderSheet();window.scrollTo(0,0)}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(t.dataset.p));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+renderJobs();renderEdus();
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
