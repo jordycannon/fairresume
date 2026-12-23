@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Job Post Keyword Finder for Resumes · FairResume</title>
+<meta name="description" content="Paste a job post and see the skills, tools and certifications it asks for. Tap the ones you have and add them to your resume. Free, no sign-up.">
+<link rel="canonical" href="https://jordycannon.github.io/fairresume/keyword-finder.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="./"><img src="favicon.svg" alt="">FairResume</a>
+  <a class="btn small" href="app.html">Build a resume, free</a>
+</header>
+<main>
+<div class="intro">
+  <span class="tag">Free, no sign-up</span>
+  <h1>See the words the job post is <em>looking for</em>.</h1>
+  <p>Paste any job post. We pull out the skills, tools and certificates it asks for, so you can put the true ones on your resume.</p>
+</div>
+<form class="card" id="f">
+  <label for="post" style="margin-top:0">The job post</label>
+  <textarea id="post" class="big" placeholder="Paste the full job post here, including the requirements."></textarea>
+  <div class="row"><button class="btn">Find keywords</button><button class="btn ghost" type="button" id="sample">Try a sample</button></div>
+  <p class="err" id="err" role="alert" hidden></p>
+</form>
+<section id="out" aria-live="polite" hidden>
+  <div class="card">
+    <h2 id="msg"></h2>
+    <p class="hint">Tap the ones you really have. "×2" means the post says it twice.</p>
+    <div id="groups"></div>
+    <div class="row"><button class="btn ghost small" id="copy" type="button">Copy all keywords</button></div>
+  </div>
+  <div class="card go">
+    <h2>Match your resume to this job</h2>
+    <p class="hint"><span id="picked"></span></p>
+    <div class="row"><button class="btn" id="open">Open in FairResume</button></div>
+  </div>
+</section>
+<div class="more">
+  <h2>How it works</h2>
+  <ol>
+    <li>Paste the job post.</li>
+    <li>We check it against a list of common skills, tools and certificates, then add words the post repeats. Benefits and legal lines are left out.</li>
+    <li>Tap the ones you have. Use the same wording in your skills and bullet points.</li>
+  </ol>
+  <h2>Questions</h2>
+  <details><summary>Should I add every keyword?</summary><p>No. Add only what's true. You may be asked about any of them in an interview.</p></details>
+  <details><summary>Why use the same words as the post?</summary><p>Recruiters often search resumes by keyword. If the post says "accounts payable" and you wrote "paid the bills", a search can miss you.</p></details>
+  <details><summary>Where does my text go?</summary><p>Nowhere. The rules run in your browser, so what you type or paste stays on your device. We only count page visits.</p></details>
+</div>
+<div class="more">
+  <h2>More free tools</h2>
+  <div class="tools">
+    <a class="tool" href="resume-checker.html"><b>Resume checker</b><span>Find the problems that get resumes skipped.</span></a>
+    <a class="tool" href="bullet-rewriter.html"><b>Bullet point rewriter</b><span>Turn "did stuff" into strong, clear lines.</span></a>
+    <a class="tool" href="summary-generator.html"><b>Resume summary generator</b><span>A short intro that fits the job.</span></a>
+    <a class="tool" href="cover-letter-starter.html"><b>Cover letter starter</b><span>A first draft to make your own.</span></a>
+  </div>
+</div>
+</main>
+<footer>FairResume is made by <a href="https://jordycannon.github.io/">Cannon Labs</a>, one new web app every month.</footer>
+</div>
+<script src="smart.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=FR.esc;
+const SAMPLE=`Customer Support Specialist
+
+Brightdesk is hiring a Customer Support Specialist to help our customers.
+
+What you'll do:
+- Answer customer tickets in Zendesk and live chat
+- Handle escalations and meet our SLA
+- Write articles for the knowledge base
+
+Requirements:
+- 2+ years of customer service experience
+- Written communication and attention to detail
+- Experience with Zendesk, Salesforce or a similar CRM
+- High school diploma or GED`;
+const TYPES=[['hard','Skills and tools'],['cert','Education and certificates'],['soft','Work style'],['repeat','Other words this post repeats']];
+let K=[], on=new Set(), post='';
+function picked(){ $('picked').textContent=on.size?`You picked ${on.size}. They'll go into your skills, and you'll see your match score for this job.`:'The job post carries over and you\'ll see your match score. Tap the skills you have above to bring them too.'; }
+$('sample').onclick=()=>{$('post').value=SAMPLE;$('f').requestSubmit()};
+$('f').onsubmit=e=>{
+  e.preventDefault(); post=$('post').value.trim(); on=new Set(); K=post.length<40?[]:FR.keywords(post);
+  $('err').hidden=!!K.length; $('out').hidden=!K.length;
+  if(!K.length){$('err').textContent=post.length<40?'Paste the full job post first.':'We couldn\'t find clear keywords. Paste the full post, including the requirements.';return}
+  $('msg').textContent=`${K.length} keyword${K.length>1?'s':''} found`;
+  $('groups').innerHTML=TYPES.map(([t,name])=>{const g=K.filter(k=>k.type===t);return g.length?`<p class="lab">${name}</p><div class="chips">${g.map(k=>`<button type="button" class="chip" aria-pressed="false" data-k="${esc(k.term)}">${esc(k.term)}${k.count>1?` <small>×${k.count}</small>`:''}</button>`).join('')}</div>`:''}).join('');
+  picked(); $('out').scrollIntoView({behavior:'smooth'});
+};
+$('groups').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,yes=!on.has(k);yes?on.add(k):on.delete(k);b.setAttribute('aria-pressed',yes);picked()};
+$('copy').onclick=e=>FR.copyText(e.target,K.map(k=>k.term).join(', '));
+$('open').onclick=()=>FR.openInApp({from:'keyword-finder',skills:[...on].join(', '),jobpost:post,go:'match'});
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

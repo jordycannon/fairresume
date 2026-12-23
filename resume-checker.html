@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Resume Checker · No Sign-Up · FairResume</title>
+<meta name="description" content="Paste your resume and get a free checklist score with clear fixes: contact info, sections, action words, numbers, length and job keywords. No sign-up.">
+<link rel="canonical" href="https://jordycannon.github.io/fairresume/resume-checker.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="./"><img src="favicon.svg" alt="">FairResume</a>
+  <a class="btn small" href="app.html">Build a resume, free</a>
+</header>
+<main>
+<div class="intro">
+  <span class="tag">Free, no sign-up</span>
+  <h1>Find what gets your resume <em>skipped</em>.</h1>
+  <p>Paste your resume. You get a score out of 100, the exact lines to fix, and how to fix them.</p>
+</div>
+<form class="card" id="f">
+  <label for="resume" style="margin-top:0">Your resume</label>
+  <textarea id="resume" class="big" placeholder="Open your resume, select all, copy, and paste it here."></textarea>
+  <label for="post">The job post you want (optional, adds a keyword check)</label>
+  <textarea id="post" placeholder="Paste the job post here."></textarea>
+  <div class="row"><button class="btn">Check my resume</button><button class="btn ghost" type="button" id="sample">Try a sample</button></div>
+  <p class="err" id="err" role="alert" hidden></p>
+</form>
+<section id="out" aria-live="polite" hidden>
+  <div class="card"><div class="score-wrap"><div class="score" id="score"></div><div style="flex:1;min-width:210px"><h2 id="msg"></h2><p class="hint" id="sub"></p></div></div></div>
+  <div class="card" id="fixCard"><h2>Fix these</h2><ul class="checks" id="fixes"></ul></div>
+  <div class="card" id="okCard"><h2>Already good</h2><ul class="checks" id="oks"></ul></div>
+  <div class="card go">
+    <h2>Fix it in FairResume</h2>
+    <p class="hint">Your resume opens already sorted into boxes, with a coach on every bullet point. <span id="left"></span></p>
+    <div class="row"><button class="btn" id="open">Open in FairResume</button></div>
+  </div>
+</section>
+<div class="more">
+  <h2>How it works</h2>
+  <ol>
+    <li>Copy all the text from your resume and paste it in.</li>
+    <li>We run a fixed checklist on it. Bigger problems, like no contact info or weak bullet points, cost more points.</li>
+    <li>Fix the red items, or open your resume in FairResume and fix them there.</li>
+  </ol>
+  <h2>Questions</h2>
+  <details><summary>Is this the score an employer sees?</summary><p>No. It's our own checklist score. Employers use many different systems, and most don't share a score. Use it to find things to fix.</p></details>
+  <details><summary>Can I upload a PDF?</summary><p>Not here. Open the PDF, select all the text and paste it. If the text comes out scrambled, that's useful to know: job-site scanners may read it that way too.</p></details>
+  <details><summary>Where does my text go?</summary><p>Nowhere. The rules run in your browser, so what you type or paste stays on your device. We only count page visits.</p></details>
+</div>
+<div class="more">
+  <h2>More free tools</h2>
+  <div class="tools">
+    <a class="tool" href="keyword-finder.html"><b>Job post keyword finder</b><span>Pull the words a job post is looking for.</span></a>
+    <a class="tool" href="bullet-rewriter.html"><b>Bullet point rewriter</b><span>Turn "did stuff" into strong, clear lines.</span></a>
+    <a class="tool" href="summary-generator.html"><b>Resume summary generator</b><span>A short intro that fits the job.</span></a>
+    <a class="tool" href="cover-letter-starter.html"><b>Cover letter starter</b><span>A first draft to make your own.</span></a>
+  </div>
+</div>
+</main>
+<footer>FairResume is made by <a href="https://jordycannon.github.io/">Cannon Labs</a>, one new web app every month.</footer>
+</div>
+<script src="smart.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=FR.esc;
+const SAMPLE=`Alex Morgan
+alex.morgan@example.com
+
+Experience
+Shift Lead, Corner Market
+2021 - Present
+- Responsible for opening and closing the store
+- Helped train new hires
+- Handled cash and card payments for 150 shoppers per shift
+Cashier, Corner Market
+2019 - 2021
+- Worked with customers on returns
+- I kept the shelves stocked
+
+Education
+Lincoln High School, High School Diploma, 2019`;
+let parsed=null, post='';
+const quote=(a,n=3)=>a.slice(0,n).map(x=>'"'+esc(x)+'"').join('<br>')+(a.length>n?`<br>and ${a.length-n} more`:'');
+function checks(text,p,post){
+  const R=p.resume, B=p.bullets, C=B.map(b=>FR.coach(b)).filter(Boolean), n=FR.words(text).length, L=[];
+  const add=(pts,ok,good,bad,how,part)=>L.push({pts,got:part==null?(ok?pts:0):Math.round(pts*part),ok,t:ok?good:bad,how:ok?'':how});
+  add(8,!!R.email,'Email address is there','No email address found','Put your email at the top, as plain text.');
+  add(6,!!R.phone,'Phone number is there','No phone number found','Add a phone number at the top.');
+  add(2,!!R.location,'City and state are there','No city and state found','Add something like "San Diego, CA". You don\'t need your full street address.');
+  add(8,!!R.summary||!!R.title,'It says who you are at the top','No summary or job title at the top','Add your job title or 2 to 3 sentences under your name. Our <a href="summary-generator.html">summary generator</a> writes a first version.');
+  add(10,p.sections.includes('jobs'),'Has a clear Experience section','No Experience heading found','Use a plain heading like "Experience" on its own line. Scanners look for standard headings.');
+  add(5,p.sections.includes('edus'),'Has an Education section','No Education heading found','Add an "Education" heading, even for a high school diploma or a course.');
+  const sk=R.skills.split(',').filter(x=>x.trim());
+  add(8,sk.length>=5,`Lists ${sk.length} skills`,sk.length?`Only ${sk.length} skill${sk.length>1?'s':''} listed`:'No Skills section found','List 5 to 15 real skills and tools under a "Skills" heading, separated by commas.',sk.length>=5?1:sk.length/10);
+  if(B.length){
+    const weak=C.filter(c=>!c.action), num=C.filter(c=>c.number), long=C.filter(c=>c.count>32), pr=B.filter(b=>/\b(I|my|me|My)\b/.test(b));
+    const share=1-weak.length/C.length;
+    add(14,share>=.8,'Bullet points start with action words',`${weak.length} of ${C.length} bullet points start weak`,quote(weak.map(c=>c.line))+(weak.find(c=>c.fix)?`<br>For example, try: <b>${esc(weak.find(c=>c.fix).fix)}</b>`:'')+'<br>Our <a href="bullet-rewriter.html">bullet rewriter</a> can fix these.',share>=.8?1:share);
+    const ns=num.length/C.length;
+    add(14,ns>=.4,`${num.length} of ${C.length} bullet points have a number`,num.length?`Only ${num.length} of ${C.length} bullet points ${num.length>1?'have':'has'} a number`:'No bullet points have a number','Say how many, how much or how fast in at least a few lines. Honest estimates are fine, like "about 30 calls a day".',ns>=.4?1:ns/.4*.8);
+    add(4,!pr.length,'No "I" or "my" in bullet points','Some bullet points use "I" or "my"',quote(pr)+'<br>Drop the word and start with the action.');
+    add(4,!long.length,'Bullet points are short enough to skim','Some bullet points are very long',quote(long,2)+'<br>Split them, or cut to about 2 lines.');
+  } else add(36,false,'','No bullet points found','Under each job, add 3 to 5 short lines about what you did, each on its own line.');
+  add(7,R.jobs.length>0&&R.jobs.every(j=>j.dates),'Every job has dates','Some jobs have no dates we could read','Use a simple format like "Jan 2022 - Present".');
+  add(6,n>=150&&n<=950,`Good length (${n} words)`,n<150?`Very short (${n} words)`:`Long (${n} words)`,n<150?'Add more about what you did in each job. Most one-page resumes have 300 to 600 words.':'Try to cut it to 1 or 2 pages. Trim jobs from more than 10 to 15 years ago.');
+  const cl=['hard worker','hardworking','hard-working','team player','go-getter','think outside the box','detail-oriented','detail oriented','self-starter','results-driven','synergy','dynamic','references available'].filter(x=>text.toLowerCase().includes(x));
+  add(4,!cl.length,'No empty phrases','Has phrases that say little: '+esc(cl.join(', ')),'Swap each one for a line that proves it. "Team player" becomes "Covered 12 extra shifts for coworkers", if that\'s true for you.');
+  if(/\b\d{3}-\d{2}-\d{4}\b|date of birth|\bdob\b|marital status|social security/i.test(text)) add(5,false,'','Has private details','Take out your Social Security number, birth date and marital status. Employers don\'t need them on a resume.');
+  if(post.length>=40){
+    const K=FR.keywords(post).slice(0,20).map(k=>k.term), miss=K.filter(k=>!FR.hasTerm(text,k)), m=K.length?1-miss.length/K.length:1;
+    if(K.length)add(20,m>=.7,`Has ${K.length-miss.length} of ${K.length} job post keywords`,`Has ${K.length-miss.length} of ${K.length} job post keywords`,'Missing: '+esc(miss.join(', '))+'. Add only the ones that are true for you.',m>=.7?1:m);
+  }
+  return L;
+}
+$('sample').onclick=()=>{$('resume').value=SAMPLE;$('f').requestSubmit()};
+$('f').onsubmit=e=>{
+  e.preventDefault(); const text=$('resume').value.trim(); post=$('post').value.trim();
+  const bad=FR.words(text).length<20; $('err').hidden=!bad; if(bad){$('err').textContent='Paste your whole resume first. This looks too short to check.';$('out').hidden=true;return}
+  parsed=FR.parseResume(text); const L=checks(text,parsed,post);
+  const s=Math.round(L.reduce((a,x)=>a+x.got,0)/L.reduce((a,x)=>a+x.pts,0)*100), fix=L.filter(x=>!x.ok).sort((a,b)=>(b.pts-b.got)-(a.pts-a.got)), ok=L.filter(x=>x.ok);
+  $('score').innerHTML=s+'<small>out of 100</small>'; $('score').classList.toggle('good',s>=80);
+  $('msg').textContent=s>=80?'In good shape':s>=55?'Good start, a few things to fix':'Needs some work';
+  $('sub').textContent=fix.length?`${fix.length} thing${fix.length>1?'s':''} to fix. The ones that matter most are first.`:'Nothing on our checklist to fix.';
+  $('fixes').innerHTML=fix.map(x=>`<li><i class="mark" aria-hidden="true">!</i><div><b>${x.t}</b><span>${x.how}</span></div></li>`).join(''); $('fixCard').hidden=!fix.length;
+  $('oks').innerHTML=ok.map(x=>`<li><i class="mark ok" aria-hidden="true">✓</i><div><b>${x.t}</b></div></li>`).join(''); $('okCard').hidden=!ok.length;
+  $('left').textContent=parsed.leftover.length?`These sections don't have a box in the app yet, so they won't carry over: ${parsed.leftover.join(', ')}.`:'';
+  $('out').hidden=false; $('out').scrollIntoView({behavior:'smooth'});
+};
+$('open').onclick=()=>FR.openInApp({from:'resume-checker',resume:parsed.resume,jobpost:post.length>=40?post:''});
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

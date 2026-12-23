@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Resume Bullet Point Rewriter · FairResume</title>
+<meta name="description" content="Paste weak resume bullet points and get clear ones that start with an action word. Add your own numbers and results. Free, no sign-up.">
+<link rel="canonical" href="https://jordycannon.github.io/fairresume/bullet-rewriter.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="./"><img src="favicon.svg" alt="">FairResume</a>
+  <a class="btn small" href="app.html">Build a resume, free</a>
+</header>
+<main>
+<div class="intro">
+  <span class="tag">Free, no sign-up</span>
+  <h1>Turn "did stuff" into <em>strong, clear</em> lines.</h1>
+  <p>Paste your bullet points. We fix the weak starts, then you add a number or a result to make each one stronger.</p>
+</div>
+<form class="card" id="f">
+  <label for="lines" style="margin-top:0">Your bullet points, one per line</label>
+  <textarea id="lines" placeholder="Responsible for answering phones and greeting visitors&#10;Helped train new hires"></textarea>
+  <div class="grid2">
+    <div><label for="role">Job title for these (optional)</label><input id="role" placeholder="Front Desk Assistant"></div>
+    <div><label for="now">Is this your current job?</label><select id="now"><option value="">No, a past job</option><option value="1">Yes, I work there now</option></select></div>
+  </div>
+  <div class="row"><button class="btn">Rewrite them</button><button class="btn ghost" type="button" id="sample">Try a sample</button></div>
+  <p class="err" id="err" role="alert" hidden></p>
+</form>
+<section id="out" hidden>
+  <div id="cards"></div>
+  <div class="card go">
+    <h2>Put these on your resume</h2>
+    <p class="hint">They go into FairResume as bullet points, and you can keep editing there.</p>
+    <div class="row"><button class="btn" id="open">Open in FairResume</button><button class="btn ghost" type="button" id="copy">Copy all</button></div>
+  </div>
+</section>
+<div class="more">
+  <h2>How it works</h2>
+  <ol>
+    <li>Paste one bullet point per line.</li>
+    <li>Our smart rules swap weak starts like "responsible for" for an action word, fix the tense, and cut filler words.</li>
+    <li>Add how much and what changed. We never make up numbers, so those come from you.</li>
+  </ol>
+  <h2>Questions</h2>
+  <details><summary>Is this AI?</summary><p>No. It uses a set of writing rules, so it works right away and never invents facts. Read each line to make sure it still says what you did.</p></details>
+  <details><summary>What if I don't know my numbers?</summary><p>An honest estimate is fine, like "about 40 calls a day". Think about how many, how often, how big, or how fast.</p></details>
+  <details><summary>Where does my text go?</summary><p>Nowhere. The rules run in your browser, so what you type or paste stays on your device. We only count page visits.</p></details>
+</div>
+<div class="more">
+  <h2>More free tools</h2>
+  <div class="tools">
+    <a class="tool" href="resume-checker.html"><b>Resume checker</b><span>Find the problems that get resumes skipped.</span></a>
+    <a class="tool" href="keyword-finder.html"><b>Job post keyword finder</b><span>Pull the words a job post is looking for.</span></a>
+    <a class="tool" href="summary-generator.html"><b>Resume summary generator</b><span>A short intro that fits the job.</span></a>
+    <a class="tool" href="cover-letter-starter.html"><b>Cover letter starter</b><span>A first draft to make your own.</span></a>
+  </div>
+</div>
+</main>
+<footer>FairResume is made by <a href="https://jordycannon.github.io/">Cannon Labs</a>, one new web app every month.</footer>
+</div>
+<script src="smart.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=FR.esc;
+let B=[];
+const now=()=>!!$('now').value;
+$('sample').onclick=()=>{$('lines').value='Responsible for answering phones and greeting visitors\nHelped train new hires\nWas in charge of the monthly supply order\nI worked with customers on returns';$('f').requestSubmit()};
+function tip(b){
+  const t=[], n=FR.words(b.now).length;
+  if(!/\d/.test(b.now)) t.push('No number yet. A rough one helps.');
+  if(/^(Helped|Help|Supported|Support|Assisted|Assist|Contributed|Contribute)\b/.test(b.now)) t.push('If you did this part yourself, start with that action instead.');
+  if(n<4) t.push('Very short. What exactly did you do, and for whom?');
+  if(n>32) t.push('Long. Try to cut it to about 2 lines.');
+  const c=FR.coach(b.now); if(c&&!c.action&&!c.weak) t.push('Start with an action word, like Led, Built, Cut or Trained.');
+  return t.length?t.join(' '):'Looks strong.';
+}
+$('f').onsubmit=e=>{
+  e.preventDefault(); const L=$('lines').value.split('\n').map(FR.stripMark).filter(Boolean).slice(0,30);
+  $('err').hidden=!!L.length; $('out').hidden=!L.length; if(!L.length){$('err').textContent='Type at least one bullet point first.';return}
+  B=L.map(x=>{const base=FR.rewrite(x,now());return{was:x,base,now:base}});
+  $('cards').innerHTML=B.map((b,i)=>`<div class="card"><p class="before">Before: ${esc(b.was)}</p>
+    <label for="a${i}">After (you can edit this)</label><textarea class="after" id="a${i}" data-i="${i}" data-k="now">${esc(b.now)}</textarea>
+    <div class="grid2"><div><label for="n${i}">How many or how often?</label><input id="n${i}" data-i="${i}" data-k="amt" placeholder="about 40 a day"></div>
+    <div><label for="r${i}">What got better?</label><input id="r${i}" data-i="${i}" data-k="res" placeholder="cut wait times by half"></div></div>
+    <p class="tip" id="t${i}">${tip(b)}</p></div>`).join('');
+  $('out').scrollIntoView({behavior:'smooth'});
+};
+$('cards').oninput=e=>{
+  const {i,k}=e.target.dataset, b=B[i]; if(!b) return;
+  if(k==='now'){b.now=e.target.value;b.base=b.now;$('n'+i).value='';$('r'+i).value=''} // own edits become the new starting line
+  else{b.now=FR.withDetails(b.base,$('n'+i).value,$('r'+i).value);$('a'+i).value=b.now}
+  $('t'+i).textContent=tip(b);
+};
+const all=()=>B.map(b=>b.now.replace(/\s+/g,' ').trim()).filter(Boolean);
+$('copy').onclick=e=>FR.copyText(e.target,all().map(x=>'• '+x).join('\n'));
+$('open').onclick=()=>FR.openInApp({from:'bullet-rewriter',bullets:all(),role:$('role').value.trim(),current:now()});
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

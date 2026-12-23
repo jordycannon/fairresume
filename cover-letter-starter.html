@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Cover Letter Starter · No Sign-Up · FairResume</title>
+<meta name="description" content="Answer a few questions and get a short, plain cover letter draft you can edit, copy and send. Built from your own words. Free, no sign-up.">
+<link rel="canonical" href="https://jordycannon.github.io/fairresume/cover-letter-starter.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tools.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="./"><img src="favicon.svg" alt="">FairResume</a>
+  <a class="btn small" href="app.html">Build a resume, free</a>
+</header>
+<main>
+<div class="intro">
+  <span class="tag">Free, no sign-up</span>
+  <h1>Never start your cover letter from <em>a blank page</em>.</h1>
+  <p>Answer a few questions and get a short first draft in plain words. Then make it sound like you.</p>
+</div>
+<form class="card" id="f">
+  <div class="grid2">
+    <div><label for="name">Your name</label><input id="name" autocomplete="name" placeholder="Jamie Rivera"></div>
+    <div><label for="title">Job you're applying for</label><input id="title" placeholder="Customer Support Specialist"></div>
+    <div><label for="company">Company</label><input id="company" placeholder="Brightdesk"></div>
+    <div><label for="boss">Hiring manager's name (optional)</label><input id="boss" placeholder="Maria Lopez"></div>
+    <div><label for="email">Your email (optional)</label><input id="email" type="email" autocomplete="email" placeholder="jamie@email.com"></div>
+    <div><label for="phone">Your phone (optional)</label><input id="phone" type="tel" autocomplete="tel" placeholder="(555) 123-4567"></div>
+  </div>
+  <label for="skills">2 or 3 skills you have that this job needs</label><input id="skills" placeholder="Zendesk, live chat, calming upset customers">
+  <label for="win">Something you did that shows it</label><input id="win" placeholder="trained 5 new hires on the help desk software">
+  <label for="where">Where you did that (optional)</label><input id="where" placeholder="Acme Co.">
+  <label for="why">Why this company? One honest sentence (optional)</label><input id="why" placeholder="I've used Brightdesk at work and liked how clear the help pages are.">
+  <div class="row"><button class="btn">Write my draft</button><button class="btn ghost" type="button" id="sample">Try a sample</button></div>
+  <p class="err" id="err" role="alert" hidden></p>
+</form>
+<section id="out" hidden>
+  <div class="card"><h2>Your draft</h2><p class="hint" id="note"></p>
+  <label for="letter">Edit anything you like</label><textarea id="letter" style="min-height:400px"></textarea>
+  <div class="row"><button class="btn ghost small" type="button" id="copy">Copy letter</button></div></div>
+  <div class="card go">
+    <h2>Keep it with your resume</h2>
+    <p class="hint">Your letter is saved in FairResume on this device, next to your resume.</p>
+    <div class="row"><button class="btn" id="open">Open in FairResume</button></div>
+  </div>
+</section>
+<div class="more">
+  <h2>How it works</h2>
+  <ol>
+    <li>Tell us the job, the company and one thing you've done.</li>
+    <li>Our smart rules turn your answers into a short letter with a clear opening, proof and a polite close.</li>
+    <li>Fill in any [brackets], read it out loud once, and change what doesn't sound like you.</li>
+  </ol>
+  <h2>Questions</h2>
+  <details><summary>How long should a cover letter be?</summary><p>Half a page is plenty: three or four short paragraphs. This draft is short on purpose, so you have room to add your own detail.</p></details>
+  <details><summary>Should I send the draft as it is?</summary><p>Read it first and add something only you would say. A real reason for wanting this job is the best thing to add.</p></details>
+  <details><summary>Where does my text go?</summary><p>Nowhere. The rules run in your browser, so what you type or paste stays on your device. We only count page visits.</p></details>
+</div>
+<div class="more">
+  <h2>More free tools</h2>
+  <div class="tools">
+    <a class="tool" href="resume-checker.html"><b>Resume checker</b><span>Find the problems that get resumes skipped.</span></a>
+    <a class="tool" href="keyword-finder.html"><b>Job post keyword finder</b><span>Pull the words a job post is looking for.</span></a>
+    <a class="tool" href="bullet-rewriter.html"><b>Bullet point rewriter</b><span>Turn "did stuff" into strong, clear lines.</span></a>
+    <a class="tool" href="summary-generator.html"><b>Resume summary generator</b><span>A short intro that fits the job.</span></a>
+  </div>
+</div>
+</main>
+<footer>FairResume is made by <a href="https://jordycannon.github.io/">Cannon Labs</a>, one new web app every month.</footer>
+</div>
+<script src="smart.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=FR.esc;
+const v=id=>$(id).value.trim(), dot=s=>/[.!?]$/.test(s)?s:s+'.';
+function draft(){
+  const title=v('title').replace(/[.\s]+$/,''), co=v('company').replace(/\s+$/,''), sk=v('skills').split(',').map(x=>x.trim().replace(/\.$/,'')).filter(Boolean).slice(0,4), win=v('win'), where=v('where'), why=v('why');
+  const P=[`Dear ${v('boss').replace(/[,.]$/,'')||'Hiring Manager'},`];
+  P.push(`I'm applying for the ${title} job at ${co}.`+(sk.length?` I'm good at ${FR.listAnd(sk)}, and I'd like to put ${sk.length>1?'those skills':'that skill'} to work for your team.`:''));
+  if(win){let w=FR.rewrite(win); const f=FR.know(w.split(' ')[0]); w=f||/^\w+ed\b/.test(w)?'I '+w[0].toLowerCase()+w.slice(1):'One thing I\'m proud of: '+w[0].toLowerCase()+w.slice(1);
+    P.push((where&&/^I /.test(w)?`At ${where}, ${w}`:w+(where?` (${where})`:''))+`. I'd bring the same care to this job.`);}
+  else P.push('[Add one thing you\'ve done that shows you can do this job.]');
+  P.push(why?dot(FR.cap(why)):`[Add one honest sentence about why you want to work at ${co}.]`);
+  const c=[v('phone'),v('email')].filter(Boolean);
+  P.push(`I'd be glad to talk about how I can help.${c.length?` You can reach me at ${c.join(' or ')}.`:''} Thank you for your time.`);
+  P.push(`Sincerely,\n${v('name')||'[Your name]'}`);
+  return P.join('\n\n');
+}
+function note(){const n=($('letter').value.match(/\[[^\]]+\]/g)||[]).length;$('note').textContent=n?`${n} spot${n>1?'s':''} in [brackets] still need${n>1?'':'s'} your words before you send it.`:'Read it out loud once before you send it.'}
+$('sample').onclick=()=>{Object.entries({name:'Jamie Rivera',title:'Customer Support Specialist',company:'Brightdesk',skills:'Zendesk, live chat, calming upset customers',win:'trained 5 new hires on the help desk software',where:'Acme Co.',why:"I've used Brightdesk at work and liked how clear the help pages are.",email:'jamie@example.com'}).forEach(([k,x])=>$(k).value=x);$('f').requestSubmit()};
+$('f').onsubmit=e=>{
+  e.preventDefault(); const miss=!v('title')?'Type the job you\'re applying for first.':!v('company')?'Type the company name first.':'';
+  $('err').hidden=!miss; $('err').textContent=miss; $('out').hidden=!!miss; if(miss) return;
+  $('letter').value=draft(); note(); $('out').scrollIntoView({behavior:'smooth'});
+};
+$('letter').oninput=note;
+$('copy').onclick=e=>FR.copyText(e.target,$('letter').value);
+$('open').onclick=()=>FR.openInApp({from:'cover-letter-starter',letter:$('letter').value.trim(),name:v('name'),title:v('title'),email:v('email'),phone:v('phone'),skills:v('skills')});
+</script>
+<script data-goatcounter="https://cannonlabs.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
